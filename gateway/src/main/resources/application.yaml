@@ -7,17 +7,17 @@ spring:
         webflux:
           routes:
             - id: user-service
-              uri: http://localhost:8081
+              uri: lb://USER-SERVICE
               predicates:
                 - Path=/api/users/**
 
             - id: product-service
-              uri: http://localhost:8082
+              uri: lb://PRODUCT-SERVICE
               predicates:
                 - Path=/api/products/**
 
             - id: order-service
-              uri: http://localhost:8083
+              uri: lb://ORDER-SERVICE
               predicates:
                 - Path=/api/order/**,/api/cart/**
 server:
