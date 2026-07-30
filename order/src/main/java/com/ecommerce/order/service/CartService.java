@@ -9,6 +9,7 @@ import com.ecommerce.order.dto.ProductResponse;
 import com.ecommerce.order.dto.UserResponse;
 import com.ecommerce.order.model.CartItem;
 import com.ecommerce.order.repository.CartItemRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ public class CartService {
     private final UserServiceClient userServiceClient;
 
 
+    @CircuitBreaker(name = "productService", fallbackMethod = "addToCartFallBack")
     public boolean addToCart(Long userId, CartItemRequest cartItemRequest) {
         //look for product
         ProductResponse productResponse = productServiceClient.getProductDetails(String.valueOf(cartItemRequest.getProductId()));
@@ -54,13 +56,13 @@ public class CartService {
             cartItem.setQuantity(cartItemRequest.getQuantity());
             cartItem.setPrice(BigDecimal.valueOf(1000.00));
             cartItemRepository.save(cartItem);
-
         }
-
-
         return true;
+    }
 
-
+    public boolean addToCartFallBack(Long userId, CartItemRequest cartItemRequest, Exception e) {
+        System.out.println("addToCartFallBack called...");
+        return false;
     }
 
     public boolean deleteItemFromCart(Long userId, Long productId) {
