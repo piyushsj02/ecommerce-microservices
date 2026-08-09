@@ -34,9 +34,34 @@ services:
   rabbitmq:
     image: rabbitmq:4-management
     container_name: rabbitmq_container
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
     ports:
       - "5672:5672"   # AMQP port
       - "15672:15672" # Management UI   ( http://localhost:15672 )
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.1
+    container_name: keycloak_container
+
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: psj
+      KC_DB_PASSWORD: psj
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+
+    command: start-dev
+
+    ports:
+      - "8443:8080"
+
+    networks:
+      - backend
+
     restart: unless-stopped
 
 volumes:
