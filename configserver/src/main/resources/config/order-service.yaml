@@ -25,7 +25,7 @@ management:
 
   endpoint:
     health:
-      show-details: always
+      show-details: "ALWAYS"
 
   health:
     circuitbreakers:
@@ -55,3 +55,14 @@ resilience4j:
         waitDurationInOpenState: 10s
         failureRateThreshold: 50
         automaticTransitionFromOpenToHalfOpenEnabled: true
+  ratelimiter:
+    instances:
+      myRateLimiter:
+        timeoutDuration: 0ms
+        limitRefreshPeriod: 4s
+        limitForPeriod: 2
+
+
+
+app:
+  message: "Hello Order!!!"
